@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiveScore 공지 생성기</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#f4f5f7;color:#1a1a1a;}
+.wrap{display:flex;min-height:100vh;}
+.panel-input{width:460px;min-width:460px;background:#fff;border-right:1px solid #e0e0e0;padding:32px 28px;overflow-y:auto;height:100vh;position:sticky;top:0;}
+.panel-input h1{font-size:18px;font-weight:800;letter-spacing:-0.5px;margin-bottom:4px;}
+.panel-input .sub{font-size:12px;color:#888;margin-bottom:28px;}
+.section{margin-bottom:18px;}
+.section label{display:block;font-size:12px;font-weight:700;color:#444;margin-bottom:6px;}
+.section select,.section input,.section textarea{width:100%;padding:10px 12px;font-size:13px;border:1.5px solid #ddd;border-radius:8px;outline:none;transition:border-color .2s;font-family:inherit;color:#1a1a1a;background:#fff;}
+.section select:focus,.section input:focus,.section textarea:focus{border-color:#0057ff;}
+.section textarea{resize:vertical;line-height:1.7;min-height:80px;}
+.section small{display:block;font-size:11px;color:#aaa;margin-top:4px;}
+.sample-box{background:#f0f4ff;border:1.5px solid #c5d3ff;border-radius:10px;padding:14px 16px;margin-bottom:20px;}
+.sample-box-title{font-size:11px;font-weight:800;color:#0057ff;letter-spacing:0.8px;margin-bottom:10px;}
+.sample-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.sample-chip{padding:6px 13px;font-size:12px;font-weight:600;border-radius:20px;border:1.5px solid #b0c0ff;background:#fff;color:#0057ff;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.sample-chip:hover,.sample-chip.active{background:#0057ff;color:#fff;border-color:#0057ff;}
+.popup-guide{display:flex;align-items:center;gap:8px;border-radius:8px;padding:10px 14px;font-size:12px;margin-bottom:20px;border-left:3px solid #ccc;background:#f8f9fa;color:#555;}
+.popup-guide.on{border-left-color:#00b853;background:#f0fdf5;color:#006b30;}
+.popup-guide.off{border-left-color:#bbb;background:#f8f9fa;color:#666;}
+.popup-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0;}
+.type-badge{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;margin-bottom:12px;}
+.badge-general{background:#f0f0f0;color:#555;}
+.badge-update{background:#e8f0fe;color:#0057ff;}
+.badge-event{background:#fff3e0;color:#e65c00;}
+.dynamic-fields{background:#f8f9ff;border-radius:10px;padding:16px;margin-bottom:4px;border:1.5px solid #e8ecff;}
+.dynamic-fields .section{margin-bottom:14px;}
+.dynamic-fields .section:last-child{margin-bottom:0;}
+.divider{border:none;border-top:1px solid #eee;margin:20px 0;}
+.btn-generate{width:100%;padding:14px;background:#1a1a1a;color:#fff;font-size:14px;font-weight:700;border:none;border-radius:10px;cursor:pointer;transition:background .2s;margin-top:4px;}
+.btn-generate:hover{background:#0057ff;}
+.btn-reset{width:100%;padding:10px;background:#fff;color:#888;border:1.5px solid #ddd;font-size:12px;font-weight:600;border-radius:10px;cursor:pointer;margin-top:8px;transition:all .2s;}
+.btn-reset:hover{border-color:#aaa;color:#444;}
+.panel-output{flex:1;padding:32px 28px;overflow-y:auto;}
+.panel-output h2{font-size:16px;font-weight:800;margin-bottom:20px;}
+.tab-row{display:flex;gap:8px;margin-bottom:20px;}
+.tab-btn{padding:7px 18px;font-size:13px;font-weight:700;border-radius:20px;border:2px solid #ddd;background:#fff;cursor:pointer;color:#888;transition:all .2s;}
+.tab-btn.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a;}
+.output-block{display:none;}
+.output-block.active{display:block;}
+.preview-box{background:#fff;border:1px solid #e0e0e0;border-radius:12px;overflow:hidden;margin-bottom:16px;box-shadow:0 2px 12px rgba(0,0,0,.06);}
+.preview-label{font-size:11px;font-weight:700;letter-spacing:1px;color:#888;padding:8px 16px;background:#f8f9fa;border-bottom:1px solid #eee;text-transform:uppercase;}
+iframe.preview-frame{width:100%;height:100%;border:none;display:block;}
+.code-label{font-size:11px;font-weight:700;letter-spacing:1px;color:#888;padding:8px 16px;background:#f8f9fa;border:1px solid #e0e0e0;border-bottom:none;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center;}
+.btn-copy{padding:4px 14px;background:#1a1a1a;color:#fff;font-size:11px;font-weight:700;border:none;border-radius:20px;cursor:pointer;transition:background .15s;}
+.btn-copy:hover{background:#0057ff;}
+.btn-copy.copied{background:#00b853;}
+.code-area{width:100%;font-size:12px;font-family:'Consolas','Courier New',monospace;border:1px solid #e0e0e0;border-radius:0 0 8px 8px;padding:14px 16px;background:#fafafa;color:#333;line-height:1.6;resize:none;height:100%;outline:none;box-sizing:border-box;}
+.empty-state{text-align:center;padding:80px 20px;color:#ccc;}
+.empty-state .icon{font-size:48px;margin-bottom:16px;}
+.empty-state p{font-size:14px;}
+@media(max-width:900px){.wrap{flex-direction:column;}.panel-input{width:100%;min-width:unset;height:auto;position:static;}}
+
+.output-split{display:flex;flex-direction:column;gap:0;height:calc(100vh - 140px);min-height:400px;}
+.output-split .preview-box{flex:1 1 0;min-height:80px;overflow:hidden;margin-bottom:0;display:flex;flex-direction:column;}
+.output-split .preview-box iframe.preview-frame{flex:1 1 0;height:0;}
+.output-split .code-wrap{flex:1 1 0;min-height:60px;display:flex;flex-direction:column;overflow:hidden;}
+.output-split .code-area{flex:1 1 0;height:0 !important;}
+.resizer{height:6px;background:transparent;cursor:row-resize;display:flex;align-items:center;justify-content:center;margin:4px 0;flex-shrink:0;}
+.resizer::before{content:'';display:block;width:40px;height:4px;border-radius:2px;background:#d0d0d0;}
+.resizer:hover::before,.resizer.dragging::before{background:#0057ff;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel-input">
+    <h1>📋 공지 생성기</h1>
+    <p class="sub">LiveScore cateNotice · AOS / iOS 코드 자동 생성</p>
+    <div class="section">
+      <label>공지 유형</label>
+      <select id="noticeType" onchange="onTypeChange()">
+        <option value="general">일반 공지</option>
+        <option value="update">업데이트 공지</option>
+        <option value="event">이벤트 공지</option>
+      </select>
+    </div>
+    <div class="sample-box">
+      <div class="sample-box-title">⚡ 샘플 불러오기</div>
+      <div class="sample-chips" id="sampleChips"></div>
+    </div>
+    <div class="popup-guide off" id="popupGuide">
+      <span class="popup-dot"></span>
+      <span id="popupGuideText">노출 여부 안내</span>
+    </div>
+    <div class="section">
+      <label>상단 이미지 URL</label>
+      <input type="text" id="imgUrl" value="https://lscdn.psynet.co.kr/livescore/photo/spt/livescore/emb_new/emblem_mid_N002892.png">
+      <small>기본값: 라이브스코어 엠블럼 이미지</small>
+    </div>
+    <div class="section">
+      <label>공지 제목</label>
+      <input type="text" id="noticeTitle" placeholder="예: 서비스 개선작업 안내">
+    </div>
+    <div class="section">
+      <label>공지 본문</label>
+      <textarea id="noticeBody" rows="4" placeholder="예: 성능향상 작업으로 인해 아래 시각에
+서비스가 간헐적으로 느려짐이나, 중단될 수 있습니다."></textarea>
+      <small>줄바꿈은 br 처리됩니다</small>
+    </div>
+    <div id="dynamicFields"></div>
+    <hr class="divider">
+    <div class="section">
+      <label>하단 마무리 문구 <span style="font-weight:400;color:#aaa;">(선택)</span></label>
+      <textarea id="footerText" rows="3" placeholder="예: 불편하시더라도 양해 부탁 드립니다.
+감사합니다."></textarea>
+    </div>
+    <button class="btn-generate" onclick="generate()">🚀 AOS / iOS 코드 생성</button>
+    <button class="btn-reset" onclick="resetFields()">↺ 초기화</button>
+  </div>
+  <div class="panel-output">
+    <h2>생성 결과</h2>
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab('aos',this)">AOS (Android)</button>
+      <button class="tab-btn" onclick="switchTab('ios',this)">iOS</button>
+    </div>
+    <div class="output-block active" id="block-aos">
+      <div id="content-aos"><div class="empty-state"><div class="icon">📱</div><p>왼쪽에서 정보를 입력하고<br><strong>코드 생성</strong> 버튼을 눌러주세요</p></div></div>
+    </div>
+    <div class="output-block" id="block-ios">
+      <div id="content-ios"><div class="empty-state"><div class="icon">🍎</div><p>왼쪽에서 정보를 입력하고<br><strong>코드 생성</strong> 버튼을 눌러주세요</p></div></div>
+    </div>
+  </div>
+</div>
+<script>
+var SAMPLES={
+  general:[
+    {label:'서비스 점검',title:'서비스 점검 안내',body:'보다 안정적인 서비스 제공을 위해\n아래 일정으로 서비스 점검을 진행합니다.\n점검 시간 동안 서비스 이용이 제한됩니다.',infoBoxTitle:'점검 일시',infoBoxMain:'2025. 06. 10 (화) 02:00 ~ 06:00',infoBoxSub:'※ 작업 일정은 사정에 따라 변경될 수 있습니다',footerText:'이용에 불편을 드려 죄송합니다.\n양해 부탁 드립니다. 감사합니다.'},
+    {label:'성능 개선작업',title:'서비스 개선작업 안내',body:'성능향상 작업으로 인해 아래 시각에\n서비스가 간헐적으로 느려짐이나, 중단될 수 있습니다.',infoBoxTitle:'작업 시각',infoBoxMain:'오늘(목) 14:00 ~ 18:00',infoBoxSub:'※ 작업시각은 사정에 따라 변경될 수 있음',footerText:'서비스 성능향상을 위한 조치인 만큼\n불편하시더라도 양해 부탁 드립니다.\n감사합니다.'},
+    {label:'오류/장애 안내',title:'서비스 오류 안내',body:'현재 일부 서비스에서 오류가 발생하여\n이용에 불편을 드리고 있습니다.\n빠른 시간 내 정상화될 수 있도록 조치 중입니다.',infoBoxTitle:'발생 시각',infoBoxMain:'2025. 06. 05 (목) 오후 3시경',infoBoxSub:'※ 빠른 복구를 위해 최선을 다하고 있습니다',footerText:'이용에 불편을 드려 깊이 사과드립니다.\n감사합니다.'},
+    {label:'개인정보 처리방침',title:'개인정보 처리방침 변경 안내',body:'라이브스코어 개인정보 처리방침이\n아래 일정으로 변경될 예정입니다.\n변경 전 내용을 반드시 확인해 주시기 바랍니다.',infoBoxTitle:'시행 일자',infoBoxMain:'2025. 07. 01 (화)',infoBoxSub:'※ 자세한 내용은 앱 내 공지사항을 참고해 주세요',footerText:'서비스 이용에 감사드립니다.'},
+    {label:'서비스 종료',title:'일부 서비스 종료 안내',body:'그동안 라이브스코어를 이용해 주셔서 감사합니다.\n아래 일정으로 일부 서비스가 종료될 예정입니다.',infoBoxTitle:'종료 일자',infoBoxMain:'2025. 08. 01 (금)',infoBoxSub:'※ 종료 전 관련 데이터를 미리 백업해 주세요',footerText:'더 나은 서비스로 다시 찾아뵙겠습니다.\n감사합니다.'}
+,
+
+    {label:'접속 불가·서비스 지연',title:'서비스 접속 관련 안내',body:'현재 아래 원인 중 하나로 인해\n서비스가 일시적으로 지연될 수 있습니다.\n\n- 예상보다 높은 접속 증가\n- 고객 네트워크 환경으로 인한 지연\n- 광고 목적의 동시다발 등록\n\n\'재시도\' 버튼을 눌러 새로고침하시거나,\n잠시 후 다시 접속해 주세요.\n빠른 정상화를 위해 최선을 다하겠습니다.',infoBoxTitle:'',infoBoxMain:'',infoBoxSub:'',footerText:'감사합니다.'}
+  ],
+  update:[
+    {label:'Android 업데이트',title:'앱 업데이트 안내 (Android)',body:'라이브스코어 앱 업데이트 버전이 출시되었습니다.\n더욱 편리한 서비스 이용을 위해\n최신 버전으로 업데이트해 주세요.',updateVersion:'v3.12.0',updateTarget:'Android',infoBoxTitle:'업데이트 버전',infoBoxMain:'Android v3.12.0',infoBoxSub:'※ Google Play 스토어에서 업데이트하실 수 있습니다',footerText:'더 나은 서비스를 위해 항상 노력하겠습니다.\n감사합니다.'},
+    {label:'iOS 업데이트',title:'앱 업데이트 안내 (iOS)',body:'라이브스코어 앱 업데이트 버전이 출시되었습니다.\n더욱 편리한 서비스 이용을 위해\n최신 버전으로 업데이트해 주세요.',updateVersion:'v3.12.0',updateTarget:'iOS',infoBoxTitle:'업데이트 버전',infoBoxMain:'iOS v3.12.0',infoBoxSub:'※ App Store에서 업데이트하실 수 있습니다',footerText:'더 나은 서비스를 위해 항상 노력하겠습니다.\n감사합니다.'},
+    {label:'필수 업데이트',title:'필수 업데이트 안내',body:'서비스 안정화를 위한 필수 업데이트가 출시되었습니다.\n원활한 서비스 이용을 위해 반드시\n최신 버전으로 업데이트해 주시기 바랍니다.',updateVersion:'v3.13.0',updateTarget:'Android / iOS',infoBoxTitle:'필수 업데이트 버전',infoBoxMain:'v3.13.0 이상',infoBoxSub:'※ 이전 버전에서는 일부 기능이 정상 동작하지 않을 수 있습니다',footerText:'이용에 불편을 드려 죄송합니다.\n감사합니다.'},
+    {label:'신규 기능 출시',title:'신규 기능 업데이트 안내',body:'더욱 풍부한 스포츠 경험을 위한\n신규 기능이 업데이트되었습니다.\n지금 바로 업데이트하고 새로운 기능을 만나보세요!',updateVersion:'v3.15.0',updateTarget:'Android / iOS',infoBoxTitle:'업데이트 일자',infoBoxMain:'2025. 06. 10 (화)',infoBoxSub:'※ iOS/Android 스토어에서 업데이트 가능합니다',footerText:'항상 최선을 다하는 라이브스코어가 되겠습니다.\n감사합니다.'}
+  ],
+  event:[
+    {label:'스포츠 예측 이벤트',title:'경기 결과 예측왕 이벤트',body:'라이브스코어와 함께 경기를 즐겨보세요!\n경기 결과를 예측하고 푸짐한 경품에 도전하세요.',eventPeriod:'2025. 06. 01 ~ 06. 30',eventTarget:'라이브스코어 앱 회원 전체',infoBoxTitle:'이벤트 기간',infoBoxMain:'2025. 06. 01 ~ 06. 30',infoBoxSub:'※ 이벤트 일정은 변경될 수 있습니다',footerText:'많은 참여 부탁 드립니다. 감사합니다.'},
+    {label:'출석체크 이벤트',title:'6월 출석체크 이벤트',body:'매일 출석체크하고 포인트를 모아보세요!\n이달의 목표를 달성하면 특별 경품 증정!',eventPeriod:'2025. 06. 01 ~ 06. 30',eventTarget:'라이브스코어 앱 로그인 회원',infoBoxTitle:'이벤트 기간',infoBoxMain:'2025. 06. 01 ~ 06. 30',infoBoxSub:'※ 출석체크는 하루 1회만 가능합니다',footerText:'많은 참여 부탁 드립니다. 감사합니다.'},
+    {label:'당첨자 발표',title:'5월 이벤트 당첨자 발표',body:'5월 이벤트에 참여해 주신 모든 분들께 감사드립니다.\n당첨자를 아래와 같이 발표합니다.',eventPeriod:'2025. 05. 01 ~ 05. 31',eventTarget:'이벤트 참여자 전원',infoBoxTitle:'경품 발송 일정',infoBoxMain:'2025. 06. 15 (일) 이내',infoBoxSub:'※ 당첨자에게 개별 연락 예정입니다',footerText:'다음 이벤트에도 많은 참여 부탁 드립니다.\n감사합니다.'},
+    {label:'오류 제보 이벤트',title:'오류 제보 이벤트',body:'라이브스코어 앱 오류 및 개선사항을\n제보해 주시면 소정의 리워드를 드립니다.',eventPeriod:'2025. 06. 01 ~ 상시',eventTarget:'라이브스코어 앱 회원 전체',infoBoxTitle:'이벤트 기간',infoBoxMain:'2025. 06. 01 ~ 상시',infoBoxSub:'※ 채택된 제보에 한해 리워드가 지급됩니다',footerText:'여러분의 소중한 의견이 큰 힘이 됩니다.\n감사합니다.'},
+    {label:'신규 가입 이벤트',title:'신규 가입 환영 이벤트',body:'라이브스코어에 오신 것을 환영합니다!\n신규 가입 회원 전원에게 특별 혜택을 드립니다.',eventPeriod:'2025. 06. 01 ~ 06. 30',eventTarget:'신규 가입 회원',infoBoxTitle:'이벤트 기간',infoBoxMain:'2025. 06. 01 ~ 06. 30',infoBoxSub:'※ 신규 가입 후 7일 이내 적용됩니다',footerText:'앞으로도 라이브스코어 많이 이용해 주세요.\n감사합니다.'}
+  ]
+};
+var DYNAMIC={
+  general:{badge:'일반 공지',badgeClass:'badge-general',popupClass:'off',popupText:'✖ 비노출 권장 — 장애/오류/정책 안내는 팝업 없이 등록',fields:[{id:'infoBoxTitle',label:'정보 박스 소제목',placeholder:'예: 점검 일시',optional:true},{id:'infoBoxMain',label:'정보 박스 주요 내용',placeholder:'예: 2025. 06. 10 (화) 02:00 ~ 06:00',optional:true},{id:'infoBoxSub',label:'정보 박스 보조 문구',placeholder:'예: ※ 일정은 변경될 수 있습니다',optional:true}]},
+  update:{badge:'업데이트 공지',badgeClass:'badge-update',popupClass:'off',popupText:'✖ 비노출 권장 — 일반 업데이트 안내는 비노출로 등록',fields:[{id:'updateVersion',label:'업데이트 버전',placeholder:'예: v3.12.0',optional:false},{id:'updateTarget',label:'대상 OS',placeholder:'예: Android / iOS',optional:true},{id:'infoBoxTitle',label:'정보 박스 소제목',placeholder:'예: 업데이트 버전',optional:true},{id:'infoBoxMain',label:'정보 박스 주요 내용',placeholder:'예: Android v3.12.0',optional:true},{id:'infoBoxSub',label:'정보 박스 보조 문구',placeholder:'예: ※ 스토어에서 업데이트 가능합니다',optional:true}]},
+  event:{badge:'이벤트 공지',badgeClass:'badge-event',popupClass:'on',popupText:'✔ 노출 권장 — 이벤트 시작/진행 공지는 팝업으로 노출',fields:[{id:'eventPeriod',label:'이벤트 기간',placeholder:'예: 2025. 06. 01 ~ 06. 30',optional:false},{id:'eventTarget',label:'참여 대상',placeholder:'예: 라이브스코어 앱 회원 전체',optional:true},{id:'infoBoxTitle',label:'정보 박스 소제목',placeholder:'예: 이벤트 기간',optional:true},{id:'infoBoxMain',label:'정보 박스 주요 내용',placeholder:'예: 2025. 06. 01 ~ 06. 30',optional:true},{id:'infoBoxSub',label:'정보 박스 보조 문구',placeholder:'예: ※ 일정은 변경될 수 있습니다',optional:true}]}
+};
+function onTypeChange(){
+  var type=document.getElementById('noticeType').value;
+  var cfg=DYNAMIC[type];
+  var guide=document.getElementById('popupGuide');
+  guide.className='popup-guide '+cfg.popupClass;
+  document.getElementById('popupGuideText').textContent=cfg.popupText;
+  var ch='';
+  for(var i=0;i<SAMPLES[type].length;i++) ch+='<button class="sample-chip" onclick="loadSample('+i+',this)">'+SAMPLES[type][i].label+'</button>';
+  document.getElementById('sampleChips').innerHTML=ch;
+  var h='<span class="type-badge '+cfg.badgeClass+'">'+cfg.badge+'</span><div class="dynamic-fields">';
+  for(var j=0;j<cfg.fields.length;j++){
+    var f=cfg.fields[j];
+    var opt=f.optional?' <span style="font-weight:400;color:#aaa;">(선택)</span>':'';
+    h+='<div class="section"><label>'+f.label+opt+'</label><input type="text" id="'+f.id+'" placeholder="'+f.placeholder+'"></div>';
+  }
+  h+='</div>';
+  document.getElementById('dynamicFields').innerHTML=h;
+}
+function loadSample(idx,el){
+  var type=document.getElementById('noticeType').value;
+  var s=SAMPLES[type][idx];
+  if(!s)return;
+  document.querySelectorAll('.sample-chip').forEach(function(c){c.classList.remove('active');});
+  el.classList.add('active');
+  setVal('noticeTitle',s.title||'');
+  setVal('noticeBody',s.body||'');
+  setVal('footerText',s.footerText||'');
+  ['infoBoxTitle','infoBoxMain','infoBoxSub','updateVersion','updateTarget','eventPeriod','eventTarget'].forEach(function(id){
+    if(s[id]!==undefined)setVal(id,s[id]);
+  });
+}
+function setVal(id,val){var el=document.getElementById(id);if(el)el.value=val;}
+function getVal(id){var el=document.getElementById(id);return el?el.value.trim():'';}
+function resetFields(){
+  ['noticeTitle','noticeBody','footerText','infoBoxTitle','infoBoxMain','infoBoxSub','updateVersion','updateTarget','eventPeriod','eventTarget'].forEach(function(id){setVal(id,'');});
+  document.querySelectorAll('.sample-chip').forEach(function(c){c.classList.remove('active');});
+}
+function nl2br(s){return s.replace(/\n/g,'<br>\n    ');}
+function buildInfoBox(t,m,s,ios){
+  if(!m)return'';
+  var p=ios?'box-sizing:border-box;':'';
+  var h='\n  <div style="'+p+'border:2px solid #1a1a1a;border-radius:8px;padding:20px 16px;margin:0 0 24px;">';
+  if(t)h+='\n    <div style="font-size:12px;color:#666;font-weight:700;letter-spacing:0.5px;margin-bottom:10px;">'+t+'</div>';
+  h+='\n    <div style="font-size:22px;font-weight:700;color:#1a1a1a;margin-bottom:'+(s?'8px':'0')+';letter-spacing:-0.5px;">'+m+'</div>';
+  if(s)h+='\n    <div style="font-size:12px;color:#999;">'+s+'</div>';
+  h+='\n  </div>';
+  return h;
+}
+function buildAOS(img,title,body,it,im,is_,foot){
+  var box=buildInfoBox(it,im,is_,false);
+  var ftr=foot?'\n  <div style="width:32px;height:2px;background:#1a1a1a;margin:0 auto 24px;"></div>\n  <div style="font-size:13px;line-height:1.9;color:#555;">\n    '+nl2br(foot)+'\n  </div>':'';
+  return '<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">\n<style>\n*{margin:0;padding:0;box-sizing:border-box;}\nhtml,body{background:#ffffff !important;}\nimg{display:block;width:100%;}\n</style>\n</head><body>\n<img src="'+img+'"/>\n<div style="padding:32px 28px 36px;text-align:center;background:#fff;font-family:\'Apple SD Gothic Neo\',\'Malgun Gothic\',sans-serif;">\n  <div style="display:inline-block;border:2px solid #1a1a1a;color:#1a1a1a;font-size:11px;font-weight:700;letter-spacing:2px;padding:4px 16px;margin-bottom:20px;">NOTICE</div>\n  <div style="font-size:20px;font-weight:700;color:#1a1a1a;margin-bottom:16px;letter-spacing:-0.5px;">'+title+'</div>\n  <div style="font-size:14px;line-height:1.9;color:#333;margin-bottom:24px;">\n    '+nl2br(body)+'\n  </div>'+box+ftr+'\n</div>\n<script>\nfunction openNewWindow(url){ window.open(url, \'_blank\'); }\n<\/script>\n</body></html>';
+}
+function buildIOS(img,title,body,it,im,is_,foot){
+  var box=buildInfoBox(it,im,is_,true);
+  var ftr=foot?'\n    <div style="width:32px;height:2px;background:#1a1a1a;margin:0 auto 24px;"></div>\n    <div style="font-size:13px;line-height:1.9;color:#555;">\n      '+nl2br(foot)+'\n    </div>':'';
+  return '<div style="max-width:600px;margin:0 auto;background:#fff;font-family:\'Apple SD Gothic Neo\',\'Malgun Gothic\',sans-serif;">\n  <img src="'+img+'" style="display:block;width:100%;"/>\n  <div style="padding:32px 28px 36px;text-align:center;background:#fff;box-sizing:border-box;">\n    <div style="display:inline-block;border:2px solid #1a1a1a;color:#1a1a1a;font-size:11px;font-weight:700;letter-spacing:2px;padding:4px 16px;margin-bottom:20px;">NOTICE</div>\n    <div style="font-size:20px;font-weight:700;color:#1a1a1a;margin-bottom:16px;letter-spacing:-0.5px;">'+title+'</div>\n    <div style="font-size:14px;line-height:1.9;color:#333;margin-bottom:24px;">\n      '+nl2br(body)+'\n    </div>'+box+ftr+'\n  </div>\n</div>';
+}
+function renderOutput(cid,code,label,isAos){
+  var prev=isAos?code:'<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{margin:0;padding:0;box-sizing:border-box;}body{background:#f4f5f7;padding:20px;}</style></head><body>'+code+'</body></html>';
+  var uid=label.replace(/[^a-z]/gi,'').toLowerCase();
+  document.getElementById(cid).innerHTML='<div class="output-split" id="split-'+uid+'"><div class="preview-box"><div class="preview-label">미리보기 · '+label+'</div><iframe class="preview-frame" id="frame-'+uid+'"></iframe></div><div class="resizer" id="resizer-'+uid+'"></div><div class="code-wrap"><div class="code-label"><span>생성 코드 · '+label+'</span><button class="btn-copy" onclick="copyCode(\'code-'+uid+'\',this)">복사</button></div><textarea class="code-area" id="code-'+uid+'" readonly></textarea></div></div>';
+  document.getElementById('code-'+uid).value=code;
+  initResizer(uid);
+  document.getElementById('frame-'+uid).srcdoc=prev;
+}
+function copyCode(id,btn){
+  var el=document.getElementById(id);
+  navigator.clipboard.writeText(el.value).then(function(){
+    btn.textContent='✔ 복사됨';btn.classList.add('copied');
+    setTimeout(function(){btn.textContent='복사';btn.classList.remove('copied');},2000);
+  }).catch(function(){el.select();document.execCommand('copy');btn.textContent='✔ 복사됨';btn.classList.add('copied');setTimeout(function(){btn.textContent='복사';btn.classList.remove('copied');},2000);});
+}
+function switchTab(os,btn){
+  document.querySelectorAll('.output-block').forEach(function(e){e.classList.remove('active');});
+  document.querySelectorAll('.tab-btn').forEach(function(e){e.classList.remove('active');});
+  document.getElementById('block-'+os).classList.add('active');
+  btn.classList.add('active');
+}
+function generate(){
+  var title=getVal('noticeTitle');
+  var body=getVal('noticeBody');
+  var img=getVal('imgUrl')||'https://lscdn.psynet.co.kr/livescore/photo/spt/livescore/emb_new/emblem_mid_N002892.png';
+  var foot=getVal('footerText');
+  if(!title){alert('공지 제목을 입력해주세요.');return;}
+  if(!body){alert('공지 본문을 입력해주세요.');return;}
+  var it=getVal('infoBoxTitle'),im=getVal('infoBoxMain'),is_=getVal('infoBoxSub');
+  renderOutput('content-aos',buildAOS(img,title,body,it,im,is_,foot),'AOS (Android)',true);
+  renderOutput('content-ios',buildIOS(img,title,body,it,im,is_,foot),'iOS',false);
+  document.querySelectorAll('.output-block').forEach(function(e){e.classList.remove('active');});
+  document.querySelectorAll('.tab-btn').forEach(function(e){e.classList.remove('active');});
+  document.getElementById('block-aos').classList.add('active');
+  document.querySelector('.tab-btn').classList.add('active');
+}
+window.onload=function(){onTypeChange();};
+
+
+// ── Resizer drag logic ──────────────────────────────────────────
+function initResizer(uid) {
+  const splitEl = document.getElementById('split-' + uid);
+  const resizerEl = document.getElementById('resizer-' + uid);
+  if (!splitEl || !resizerEl) return;
+  const previewBox = splitEl.querySelector('.preview-box');
+  const codeWrap = splitEl.querySelector('.code-wrap');
+  let startY = 0, startPreviewH = 0, startCodeH = 0, dragging = false;
+  resizerEl.addEventListener('mousedown', function(e) {
+    dragging = true;
+    startY = e.clientY;
+    startPreviewH = previewBox.getBoundingClientRect().height;
+    startCodeH = codeWrap.getBoundingClientRect().height;
+    resizerEl.classList.add('dragging');
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'row-resize';
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove', function(e) {
+    if (!dragging) return;
+    const dy = e.clientY - startY;
+    const newPreviewH = Math.max(80, startPreviewH + dy);
+    const newCodeH = Math.max(60, startCodeH - dy);
+    previewBox.style.flex = 'none';
+    previewBox.style.height = newPreviewH + 'px';
+    codeWrap.style.flex = 'none';
+    codeWrap.style.height = newCodeH + 'px';
+  });
+  document.addEventListener('mouseup', function() {
+    if (!dragging) return;
+    dragging = false;
+    resizerEl.classList.remove('dragging');
+    document.body.style.userSelect = '';
+    document.body.style.cursor = '';
+  });
+  // touch support
+  resizerEl.addEventListener('touchstart', function(e) {
+    dragging = true;
+    startY = e.touches[0].clientY;
+    startPreviewH = previewBox.getBoundingClientRect().height;
+    startCodeH = codeWrap.getBoundingClientRect().height;
+    resizerEl.classList.add('dragging');
+    e.preventDefault();
+  }, {passive:false});
+  document.addEventListener('touchmove', function(e) {
+    if (!dragging) return;
+    const dy = e.touches[0].clientY - startY;
+    const newPreviewH = Math.max(80, startPreviewH + dy);
+    const newCodeH = Math.max(60, startCodeH - dy);
+    previewBox.style.flex = 'none';
+    previewBox.style.height = newPreviewH + 'px';
+    codeWrap.style.flex = 'none';
+    codeWrap.style.height = newCodeH + 'px';
+  });
+  document.addEventListener('touchend', function() {
+    if (!dragging) return;
+    dragging = false;
+    resizerEl.classList.remove('dragging');
+  });
+}
+
+</script>
+</body>
+</html>

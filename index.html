@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiveScore 공지 툴킷</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    background: #f4f5f7;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .container {
+    text-align: center;
+    padding: 48px 32px;
+  }
+  .logo {
+    font-size: 13px;
+    font-weight: 800;
+    color: #0057ff;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 900;
+    color: #1a1a1a;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+  .sub {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 48px;
+  }
+  .cards {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 32px 28px;
+    width: 260px;
+    text-decoration: none;
+    color: inherit;
+    border: 2px solid transparent;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    transition: all 0.2s;
+    display: block;
+  }
+  .card:hover {
+    border-color: #0057ff;
+    box-shadow: 0 6px 24px rgba(0,87,255,0.15);
+    transform: translateY(-3px);
+  }
+  .card-icon {
+    font-size: 36px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #1a1a1a;
+    margin-bottom: 8px;
+  }
+  .card-desc {
+    font-size: 13px;
+    color: #888;
+    line-height: 1.6;
+  }
+  .card-tag {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #0057ff;
+    background: #f0f4ff;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo">LiveScore</div>
+  <h1>공지 툴킷</h1>
+  <p class="sub">공지 생성 및 유형 가이드 도구 모음</p>
+  <div class="cards">
+    <a href="notice_generator.html" class="card">
+      <div class="card-icon">✏️</div>
+      <div class="card-title">공지 생성기</div>
+      <div class="card-desc">유형별 공지 HTML 템플릿을 빠르게 생성합니다</div>
+      <span class="card-tag">Generator</span>
+    </a>
+    <a href="guide.html" class="card">
+      <div class="card-icon">📋</div>
+      <div class="card-title">유형별 가이드</div>
+      <div class="card-desc">공지 유형별 기준과 예시를 확인합니다</div>
+      <span class="card-tag">Reference</span>
+    </a>
+  </div>
+</div>
+</body>
+</html>

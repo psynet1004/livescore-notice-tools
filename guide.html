@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>공지 유형별 가이드</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #161820;
+    --border: #242630;
+    --border-light: #2e3040;
+    --text: #e8eaf0;
+    --muted: #6b7080;
+    --accent: #4f8ef7;
+    --accent-dim: rgba(79,142,247,0.12);
+    --red: #f74f4f;
+    --red-dim: rgba(247,79,79,0.1);
+    --orange: #f79c4f;
+    --orange-dim: rgba(247,156,79,0.1);
+    --green: #4fd98e;
+    --green-dim: rgba(79,217,142,0.1);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.1);
+    --yellow: #fbbf24;
+    --yellow-dim: rgba(251,191,36,0.1);
+    --cyan: #22d3ee;
+    --cyan-dim: rgba(34,211,238,0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 40px 24px 80px;
+  }
+
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+    margin-bottom: 40px;
+  }
+
+  .header-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    max-width: 860px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    flex: 1;
+  }
+
+  .card-body {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .card-body { grid-template-columns: 1fr; }
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .structure-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .structure-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  .template-box {
+    background: var(--bg);
+    border: 1px solid var(--border-light);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: #a0a8be;
+    white-space: pre-line;
+  }
+
+  .template-key {
+    color: var(--muted);
+    font-size: 10px;
+  }
+
+  .template-val {
+    color: var(--text);
+  }
+
+  .rule-row {
+    display: flex;
+    gap: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    margin-top: 4px;
+    grid-column: 1 / -1;
+  }
+
+  .rule-block {
+    flex: 1;
+  }
+
+  .rule-block .section-label { margin-bottom: 6px; }
+
+  .rule-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+  }
+
+  .tag.must {
+    background: var(--green-dim);
+    border-color: rgba(79,217,142,0.2);
+    color: var(--green);
+  }
+
+  .tag.ban {
+    background: var(--red-dim);
+    border-color: rgba(247,79,79,0.2);
+    color: var(--red);
+  }
+
+  /* type colors */
+  .type-1 .badge { background: var(--red-dim); color: var(--red); }
+  .type-1 .card-header { border-left: 3px solid var(--red); }
+  .type-2 .badge { background: var(--accent-dim); color: var(--accent); }
+  .type-2 .card-header { border-left: 3px solid var(--accent); }
+  .type-3 .badge { background: var(--orange-dim); color: var(--orange); }
+  .type-3 .card-header { border-left: 3px solid var(--orange); }
+  .type-4 .badge { background: var(--purple-dim); color: var(--purple); }
+  .type-4 .card-header { border-left: 3px solid var(--purple); }
+  .type-5 .badge { background: var(--yellow-dim); color: var(--yellow); }
+  .type-5 .card-header { border-left: 3px solid var(--yellow); }
+  .type-6 .badge { background: var(--green-dim); color: var(--green); }
+  .type-6 .card-header { border-left: 3px solid var(--green); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-label">LiveScore · Notice Guide</div>
+  <h1>공지 유형별 작성 가이드</h1>
+  <div class="sub">사실 → 영향 → 행동 순서 고정 / 모호한 시간 표현 금지</div>
+</div>
+
+<div class="grid">
+
+  <!-- 1 -->
+  <div class="card type-1">
+    <div class="card-header">
+      <span class="badge">TYPE 01</span>
+      <span class="card-title">서비스 접속 관련 안내</span>
+    </div>
+    <div class="card-body" style="grid-template-columns: 1fr 1fr; gap: 20px; align-items: start;">
+      <!-- 좌: 구조 + 템플릿 -->
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div>
+          <div class="section-label">구조</div>
+          <ul class="structure-list">
+            <li><span class="step-num">1</span> 현상 안내</li>
+            <li><span class="step-num">2</span> 원인 목록 (불릿)</li>
+            <li><span class="step-num">3</span> 재시도 행동 유도</li>
+            <li><span class="step-num">4</span> 마무리 인사</li>
+          </ul>
+        </div>
+        <div>
+          <div class="section-label">템플릿</div>
+          <div class="template-box" style="font-size:11px; line-height:1.5;">
+            <span class="template-key">[현상]</span> 서비스 지연/중단 안내<br>
+            <span class="template-key">[원인]</span> - 원인 1<br>　　　- 원인 2<br>　　　- 원인 3<br>
+            <span class="template-key">[행동]</span> 재시도 또는 재접속 안내<br>
+            <span class="template-key">[마무리]</span> 감사합니다.
+          </div>
+        </div>
+        <div>
+          <div class="section-label">실제 문구</div>
+          <div class="template-box" style="font-family:'Noto Sans KR',sans-serif; font-size:12px; line-height:1.5; color:var(--text);">
+            <p style="margin:0 0 6px;">현재 아래 원인 중 하나로 인해 서비스가 일시적으로 지연될 수 있습니다.</p>
+            <p style="margin:0 0 6px;">- 예상보다 높은 접속 증가<br>- 고객 네트워크 환경으로 인한 지연<br>- 광고 목적의 동시다발 등록</p>
+            <p style="margin:0;">'재시도' 버튼을 눌러 새로고침하시거나, 잠시 후 다시 접속해 주세요.<br>빠른 정상화를 위해 최선을 다하겠습니다.<br>감사합니다.</p>
+          </div>
+        </div>
+      </div>
+      <!-- 우: 화면 예시 -->
+      <div>
+        <div class="section-label">화면 예시</div>
+        <div style="background:#000; border-radius:28px; padding:12px 10px; width:100%; max-width:260px; box-shadow:0 0 0 2px #333;">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:2px 10px 8px;">
+            <span style="font-size:10px; color:#fff; font-weight:600;">17:12</span>
+            <span style="font-size:10px; color:#fff;">🔕 ◎ 100%🔋</span>
+          </div>
+          <div style="background:#000; padding:60px 10px 16px;">
+            <div style="background:#fff; border-radius:12px; padding:20px 16px;">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+                <span style="font-size:18px;">⚠️</span>
+                <span style="font-size:13px; font-weight:700; color:#111; font-family:'Noto Sans KR',sans-serif;">서비스 접속 관련 안내</span>
+              </div>
+              <div style="font-size:11px; color:#222; line-height:1.7; font-family:'Noto Sans KR',sans-serif; margin-bottom:10px;">현재 아래 원인 중 하나로 인해 서비스가 일시적으로 지연될 수 있습니다.</div>
+              <div style="font-size:11px; color:#222; line-height:1.7; font-family:'Noto Sans KR',sans-serif; margin-bottom:10px;">- 예상보다 높은 접속 증가<br>- 고객 네트워크 환경으로 인한 지연<br>- 광고 목적의 동시다발 등록</div>
+              <div style="font-size:11px; color:#222; line-height:1.7; font-family:'Noto Sans KR',sans-serif; margin-bottom:16px;">'재시도' 버튼을 눌러 새로고침하시거나, 잠시 후 다시 접속해 주세요.<br>빠른 정상화를 위해 최선을 다하겠습니다.<br>감사합니다.</div>
+              <div style="display:flex; justify-content:flex-end; gap:20px; padding-top:8px; border-top:1px solid #eee;">
+                <span style="font-size:12px; color:#29b6c8; font-family:'Noto Sans KR',sans-serif; font-weight:500;">앱종료</span>
+                <span style="font-size:12px; color:#29b6c8; font-family:'Noto Sans KR',sans-serif; font-weight:500;">재시도</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:center; gap:20px; padding:8px 0 2px;">
+            <span style="font-size:12px; color:#555;">|||</span>
+            <span style="font-size:12px; color:#555;">○</span>
+            <span style="font-size:12px; color:#555;">＜</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="card type-2">
+    <div class="card-header">
+      <span class="badge">TYPE 02</span>
+      <span class="card-title">서비스 개선작업 안내</span>
+    </div>
+    <div class="card-body" style="grid-template-columns: 1fr 1fr; gap: 20px; align-items: start;">
+      <!-- 좌: 구조 + 템플릿 + 실제 문구 -->
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div>
+          <div class="section-label">구조</div>
+          <ul class="structure-list">
+            <li><span class="step-num">1</span> 현상 안내</li>
+            <li><span class="step-num">2</span> 점검 시각 (시작 ~ 종료)</li>
+            <li><span class="step-num">3</span> 양해 요청</li>
+            <li><span class="step-num">4</span> 마무리 인사</li>
+          </ul>
+        </div>
+        <div>
+          <div class="section-label">템플릿</div>
+          <div class="template-box" style="font-size:11px; line-height:1.5;">
+            <span class="template-key">[현상]</span> 작업 유형 + 영향 안내<br>
+            <span class="template-key">[시각]</span> OO(요) 00:00 ~ 00:00<br>　　　※ 변경 가능 안내<br>
+            <span class="template-key">[양해]</span> 목적 언급 + 양해 요청<br>
+            <span class="template-key">[마무리]</span> 감사합니다.
+          </div>
+        </div>
+        <div>
+          <div class="section-label">실제 문구</div>
+          <div class="template-box" style="font-family:'Noto Sans KR',sans-serif; font-size:12px; line-height:1.5; color:var(--text);">
+            <p style="margin:0 0 6px;">성능향상 작업으로 인해 아래 시각에 서비스가 간헐적으로 느려지거나, 중단될 수 있습니다.</p>
+            <p style="margin:0 0 6px;">점검 시각<br>오늘(목) 14:00 ~ 18:00<br>※ 작업시각은 사정에 따라 변경될 수 있음</p>
+            <p style="margin:0;">서비스 성능향상을 위한 조치인 만큼 불편하시더라도 양해 부탁 드립니다.<br>감사합니다.</p>
+          </div>
+        </div>
+      </div>
+      <!-- 우: 화면 예시 -->
+      <div>
+        <div class="section-label">화면 예시</div>
+        <div style="background:#000; border-radius:28px; padding:12px 10px; width:100%; max-width:260px; box-shadow:0 0 0 2px #333;">
+          <!-- 상태바 -->
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:2px 10px 8px;">
+            <span style="font-size:10px; color:#fff; font-weight:600;">13:35</span>
+            <span style="font-size:10px; color:#fff;">🔕 🛜 ◎ 99%🔋</span>
+          </div>
+          <div style="background:#000; padding:60px 10px 16px;">
+          <div style="background:#000; padding:60px 10px 16px;">
+            <div style="background:#fff; border-radius:12px; padding:20px 16px;">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+                <img src="data:image/png;base64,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" style="width:24px; height:24px; border-radius:4px;">
+                <span style="font-size:12px; font-weight:700; color:#111; font-family:'Noto Sans KR',sans-serif;">서비스 개선작업 안내</span>
+              </div>
+              <div style="font-size:11px; color:#222; line-height:1.7; font-family:'Noto Sans KR',sans-serif; margin-bottom:10px;">성능향상 작업으로 인해 아래 시각에 서비스가 간헐적으로 느려지거나, 중단될 수 있습니다.</div>
+              <div style="border:1px solid #ccc; border-radius:8px; padding:8px 10px; margin-bottom:10px; text-align:center;">
+                <div style="font-size:9px; color:#666; font-family:'Noto Sans KR',sans-serif; margin-bottom:4px;">점검 시각</div>
+                <div style="font-size:13px; font-weight:700; color:#111; font-family:'Noto Sans KR',sans-serif;">오늘(목) 14:00 ~ 18:00</div>
+                <div style="font-size:9px; color:#888; font-family:'Noto Sans KR',sans-serif; margin-top:3px;">※ 작업시각은 사정에 따라 변경될 수 있음</div>
+              </div>
+              <div style="font-size:11px; color:#222; line-height:1.7; font-family:'Noto Sans KR',sans-serif; margin-bottom:16px;">서비스 성능향상을 위한 조치인 만큼 불편하시더라도 양해 부탁 드립니다.<br>감사합니다.</div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid #eee;">
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <div style="width:12px; height:12px; border:1px solid #ccc; border-radius:2px;"></div>
+                  <span style="font-size:10px; color:#333; font-family:'Noto Sans KR',sans-serif;">다시 보지 않기</span>
+                </div>
+                <span style="font-size:10px; color:#29b6c8; font-family:'Noto Sans KR',sans-serif; font-weight:600;">확인</span>
+              </div>
+            </div>
+          </div>
+          <!-- 홈바 -->
+          <div style="display:flex; justify-content:center; gap:20px; padding:8px 0 2px;">
+            <span style="font-size:12px; color:#555;">|||</span>
+            <span style="font-size:12px; color:#555;">○</span>
+            <span style="font-size:12px; color:#555;">＜</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="card type-3">
+    <div class="card-header">
+      <span class="badge">TYPE 03</span>
+      <span class="card-title">포인트 결제 문제</span>
+    </div>
+    <div class="card-body" style="grid-template-columns: 1fr 1fr; gap: 20px; align-items: start;">
+      <!-- 좌: 구조 + 템플릿 + 실제 문구 -->
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div>
+          <div class="section-label">구조</div>
+          <ul class="structure-list">
+            <li><span class="step-num">1</span> 현상 안내</li>
+            <li><span class="step-num">2</span> 안심 안내 (자동 처리)</li>
+            <li><span class="step-num">3</span> 대안 문의 경로 제시</li>
+            <li><span class="step-num">4</span> 마무리 인사</li>
+          </ul>
+        </div>
+        <div>
+          <div class="section-label">템플릿</div>
+          <div class="template-box" style="font-size:11px; line-height:1.5;">
+            <span class="template-key">[현상]</span> OO 연동 문제로 지연 발생<br>
+            <span class="template-key">[안심]</span> 자동 반영 예정 안내<br>
+            <span class="template-key">[대안]</span> 문의 경로 + 빠른 처리 안내<br>
+            <span class="template-key">[마무리]</span> 이용 착오 없으시길 + 감사
+          </div>
+        </div>
+        <div>
+          <div class="section-label">실제 문구</div>
+          <div class="template-box" style="font-family:'Noto Sans KR',sans-serif; font-size:12px; line-height:1.5; color:var(--text);">
+            <p style="margin:0 0 6px;">현재 애플 스토어와의 연동 과정에서 포인트 적립이 다소 지연되고 있습니다.</p>
+            <p style="margin:0 0 6px;">즉시 반영되지 않은 포인트는 추후 자동 반영되오니 안심하고 결제하셔도 됩니다.</p>
+            <p style="margin:0 0 6px;">'설정 > 문의하기'를 통해 별도 메일을 보내시는 경우 좀더 빠르게 적립을 도와드리도록 하겠습니다.</p>
+            <p style="margin:0;">이용에 착오 없으시기 바랍니다.<br>감사합니다.</p>
+          </div>
+        </div>
+      </div>
+      <!-- 우: 화면 예시 -->
+      <div>
+        <div class="section-label">화면 예시</div>
+        <div style="background:#000; border-radius:28px; padding:12px 10px; width:100%; max-width:260px; box-shadow:0 0 0 2px #333;">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:2px 10px 8px;">
+            <span style="font-size:10px; color:#fff; font-weight:600;">17:12</span>
+            <span style="font-size:10px; color:#fff;">🔕 ◎ 100%🔋</span>
+          </div>
+          <div style="background:#000; padding:60px 10px 16px;">
+            <div style="background:#fff; border-radius:12px; padding:20px 16px;">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+                <img src="data:image/png;base64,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" style="width:24px; height:24px; border-radius:4px;">
+                <span style="font-size:12px; font-weight:700; color:#111; font-family:'Noto Sans KR',sans-serif;">포인트 적립 지연 안내</span>
+              </div>
+              <div style="font-size:11px; color:#222; line-height:1.7; font-family:'Noto Sans KR',sans-serif; margin-bottom:10px;">현재 애플 스토어와의 연동 과정에서 포인트 적립이 다소 지연되고 있습니다.</div>
+              <div style="font-size:11px; color:#222; line-height:1.7; font-family:'Noto Sans KR',sans-serif; margin-bottom:10px;">즉시 반영되지 않은 포인트는 추후 자동 반영되오니 안심하고 결제하셔도 됩니다.</div>
+              <div style="font-size:11px; color:#222; line-height:1.7; font-family:'Noto Sans KR',sans-serif; margin-bottom:10px;">'설정 > 문의하기'를 통해 별도 메일을 보내시는 경우 좀더 빠르게 적립을 도와드리도록 하겠습니다.</div>
+              <div style="font-size:11px; color:#222; line-height:1.7; font-family:'Noto Sans KR',sans-serif; margin-bottom:16px;">이용에 착오 없으시기 바랍니다.<br>감사합니다.</div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid #eee;">
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <div style="width:12px; height:12px; border:1px solid #ccc; border-radius:2px;"></div>
+                  <span style="font-size:10px; color:#333; font-family:'Noto Sans KR',sans-serif;">다시 보지 않기</span>
+                </div>
+                <span style="font-size:10px; color:#29b6c8; font-family:'Noto Sans KR',sans-serif; font-weight:600;">확인</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:center; gap:20px; padding:8px 0 2px;">
+            <span style="font-size:12px; color:#555;">|||</span>
+            <span style="font-size:12px; color:#555;">○</span>
+            <span style="font-size:12px; color:#555;">＜</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="card type-4">
+    <div class="card-header">
+      <span class="badge">TYPE 04</span>
+      <span class="card-title">프리미엄 구독 문제</span>
+    </div>
+    <div class="card-body" style="grid-template-columns: 1fr 1fr; gap: 20px; align-items: start;">
+      <!-- 좌: 구조 + 템플릿 + 실제 문구 -->
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div>
+          <div class="section-label">구조</div>
+          <ul class="structure-list">
+            <li><span class="step-num">1</span> 현상 안내</li>
+            <li><span class="step-num">2</span> 해결 일정</li>
+            <li><span class="step-num">3</span> 사과</li>
+          </ul>
+        </div>
+        <div>
+          <div class="section-label">템플릿</div>
+          <div class="template-box" style="font-size:11px; line-height:1.5;">
+            <span class="template-key">[현상]</span> OO 기능 미적용 현상 발생<br>
+            <span class="template-key">[일정]</span> 수정 완료 후 업데이트 배포<br>
+            <span class="template-key">[사과]</span> 불편 사과
+          </div>
+        </div>
+        <div>
+          <div class="section-label">실제 문구</div>
+          <div class="template-box" style="font-family:'Noto Sans KR',sans-serif; font-size:12px; line-height:1.5; color:var(--text);">
+            <p style="margin:0 0 6px;">현재 프리미엄 갱신이나, 구매 시 미적용되는 현상이 발견되어 긴급 수정중에 있습니다.</p>
+            <p style="margin:0 0 6px;">수정이 완료되는 대로 업데이트를 통해 해결될 예정입니다.</p>
+            <p style="margin:0;">불편을 드려 대단히 죄송합니다.</p>
+          </div>
+        </div>
+      </div>
+      <!-- 우: 화면 예시 -->
+      <div>
+        <div class="section-label">화면 예시</div>
+        <div style="background:#000; border-radius:28px; padding:12px 10px; width:100%; max-width:260px; box-shadow:0 0 0 2px #333;">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:2px 10px 8px;">
+            <span style="font-size:10px; color:#fff; font-weight:600;">17:12</span>
+            <span style="font-size:10px; color:#fff;">🔕 ◎ 100%🔋</span>
+          </div>
+          <div style="background:#000; padding:60px 10px 16px;">
+            <div style="background:#fff; border-radius:12px; padding:20px 16px;">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+                <img src="data:image/png;base64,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" style="width:24px; height:24px; border-radius:4px;">
+                <span style="font-size:12px; font-weight:700; color:#111; font-family:'Noto Sans KR',sans-serif;">프리미엄 구독 오류 안내</span>
+              </div>
+              <div style="font-size:11px; color:#222; line-height:1.7; font-family:'Noto Sans KR',sans-serif; margin-bottom:10px;">현재 프리미엄 갱신이나, 구매 시 미적용되는 현상이 발견되어 긴급 수정중에 있습니다.</div>
+              <div style="font-size:11px; color:#222; line-height:1.7; font-family:'Noto Sans KR',sans-serif; margin-bottom:10px;">수정이 완료되는 대로 업데이트를 통해 해결될 예정입니다.</div>
+              <div style="font-size:11px; color:#222; line-height:1.7; font-family:'Noto Sans KR',sans-serif; margin-bottom:16px;">불편을 드려 대단히 죄송합니다.</div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid #eee;">
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <div style="width:12px; height:12px; border:1px solid #ccc; border-radius:2px;"></div>
+                  <span style="font-size:10px; color:#333; font-family:'Noto Sans KR',sans-serif;">다시 보지 않기</span>
+                </div>
+                <span style="font-size:10px; color:#29b6c8; font-family:'Noto Sans KR',sans-serif; font-weight:600;">확인</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:center; gap:20px; padding:8px 0 2px;">
+            <span style="font-size:12px; color:#555;">|||</span>
+            <span style="font-size:12px; color:#555;">○</span>
+            <span style="font-size:12px; color:#555;">＜</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="card type-5">
+    <div class="card-header">
+      <span class="badge">TYPE 05</span>
+      <span class="card-title">올킬 문제</span>
+    </div>
+    <div class="card-body">
+      <div style="display:flex; flex-direction:column;">
+        <div class="section-label">구조</div>
+        <ul class="structure-list">
+          <li><span class="step-num">1</span> 문제 현상</li>
+          <li><span class="step-num">2</span> 영향 경기·범위 특정</li>
+          <li><span class="step-num">3</span> 처리 방식 (지급/취소)</li>
+          <li><span class="step-num">4</span> 완료 시점</li>
+        </ul>
+      </div>
+      <div style="display:flex; flex-direction:column;">
+        <div class="section-label">템플릿</div>
+        <div class="template-box" style="flex:1;"><span class="template-key">[사실]</span> OO 경기 올킬 미지급/오류 발생
+<span class="template-key">[범위]</span> 해당 경기: OO vs OO (날짜)
+<span class="template-key">[처리]</span> 일괄 지급 / 취소 처리
+<span class="template-key">[완료]</span> 00월 00일 00:00까지 완료</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="card type-6">
+    <div class="card-header">
+      <span class="badge">TYPE 06</span>
+      <span class="card-title">이벤트 공지</span>
+    </div>
+    <div class="card-body">
+      <div style="display:flex; flex-direction:column;">
+        <div class="section-label">구조</div>
+        <ul class="structure-list">
+          <li><span class="step-num">1</span> 이벤트명</li>
+          <li><span class="step-num">2</span> 기간 (시작 ~ 종료)</li>
+          <li><span class="step-num">3</span> 참여 조건 (1단계 요약)</li>
+          <li><span class="step-num">4</span> 보상 (구체적 숫자)</li>
+          <li><span class="step-num">5</span> CTA</li>
+        </ul>
+      </div>
+      <div style="display:flex; flex-direction:column;">
+        <div class="section-label">템플릿</div>
+        <div class="template-box" style="flex:1;"><span class="template-key">[이름]</span> OO 이벤트
+<span class="template-key">[기간]</span> 00월 00일 ~ 00월 00일
+<span class="template-key">[조건]</span> 참여 방법 한 줄 요약
+<span class="template-key">[보상]</span> OOO포인트 즉시 지급
+<span class="template-key">[CTA]</span>  지금 참여하기</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
